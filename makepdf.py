@@ -23,7 +23,12 @@ Přepínače (s hodnotou):
     --page A3|A4   formát stránky (default A3)
     --dpi N        cílové rozlišení fotek (default 300)
     --quality N    JPEG kvalita 1-95 (default 92)
-    --split        každý autor do vlastního PDF: outputs/projekty_pdf/{poradi:02d}_{username}.pdf
+    --split        každý autor do vlastního PDF: <outdir>/projekty_pdf/{poradi:02d}_{username}.pdf
+    --example      ukázková data: čte examples/projects/ (vč. PNG) + examples/vysledky.csv,
+                   zapisuje do examples/outputs/
+    --inputs DIR   vlastní vstupní adresář s projekty (přebíjí default)
+    --csv FILE     vlastní vysledky.csv (přebíjí default)
+    --outdir DIR   vlastní výstupní adresář (přebíjí default)
 
 Vstupní data se čtou ze složky inputs/, hotová PDF se ukládají do outputs/.
 
@@ -49,7 +54,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-from photos import find_photos, ROOT, CSV, OUTPUTS
+from photos import find_photos, ROOT, CSV, OUTPUTS, INPUTS, TIFF_SUFFIXES
 
 Image.MAX_IMAGE_PIXELS = None  # velké TIFFy nejsou "decompression bomb"
 
@@ -102,10 +107,10 @@ _register_fonts()
 CAPTION_RE = re.compile(r"^(\d+_)(.*?)(\.[^.]+)$")
 
 
-def author_info() -> dict[str, dict]:
+def author_info(csv_path: Path = CSV) -> dict[str, dict]:
     """Mapuje username -> {'poradi': ..., 'autor': ..., 'celkem': ...}."""
     info = {}
-    with CSV.open(encoding="utf-8") as f:
+    with csv_path.open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
             info[row["Login"]] = {
                 "poradi": row["Poradi"],
@@ -192,8 +197,9 @@ def draw_caption(c, cx, top_y, username, path):
         x += w
 
 
-def draw_page(c, username, info, min_pts, page_w, page_h, dpi, quality):
-    photos = find_photos(username)
+def draw_page(c, username, info, min_pts, page_w, page_h, dpi, quality,
+              inputs_dir=INPUTS, suffixes=TIFF_SUFFIXES):
+    photos = find_photos(username, inputs_dir, suffixes)
     meta = info.get(username, {"autor": username, "celkem": "?"})
     try:
         celkem = int(meta["celkem"])
@@ -248,12 +254,14 @@ def draw_page(c, username, info, min_pts, page_w, page_h, dpi, quality):
 
 
 def build_pdf(usernames, out_path, min_pts=55, page="A3",
-              dpi=TARGET_DPI, quality=JPEG_QUALITY):
-    info = author_info()
+              dpi=TARGET_DPI, quality=JPEG_QUALITY,
+              csv_path=CSV, inputs_dir=INPUTS, suffixes=TIFF_SUFFIXES):
+    info = author_info(csv_path)
     page_w, page_h = PAGE_SIZES[page]
     c = canvas.Canvas(str(out_path), pagesize=(page_w, page_h))
     for u in usernames:
-        draw_page(c, u, info, min_pts, page_w, page_h, dpi, quality)
+        draw_page(c, u, info, min_pts, page_w, page_h, dpi, quality,
+                  inputs_dir, suffixes)
     c.save()
 
 
@@ -262,18 +270,23 @@ def main(argv):
         print(__doc__)
         return 0
 
-    info = author_info()
-
-    # přepínače s hodnotou: --min N, --page A3|A4, --dpi N, --quality N
-    # boolean přepínač: --split (každý autor do vlastního PDF)
-    opts = {"min": 55, "page": "A3", "dpi": TARGET_DPI, "quality": JPEG_QUALITY}
+    # přepínače s hodnotou: --min N, --page A3|A4, --dpi N, --quality N,
+    #                        --inputs DIR, --csv FILE, --outdir DIR
+    # boolean: --split (každý autor do vlastního PDF), --example (ukázková data)
+    opts = {"min": 55, "page": "A3", "dpi": TARGET_DPI, "quality": JPEG_QUALITY,
+            "inputs": None, "csv": None, "outdir": None}
     split = False
+    example = False
     rest = []
     i = 0
     while i < len(argv):
         a = argv[i]
         if a == "--split":
             split = True
+            i += 1
+            continue
+        if a == "--example":
+            example = True
             i += 1
             continue
         matched = False
@@ -303,35 +316,54 @@ def main(argv):
               file=sys.stderr)
         return 1
 
+    # --example: čte ukázková data (vč. PNG), zapisuje do examples/outputs/
+    if example:
+        inputs_dir = ROOT / "examples" / "projects"
+        csv_path = ROOT / "examples" / "vysledky.csv"
+        outdir = ROOT / "examples" / "outputs"
+        suffixes = {".png", ".tif", ".tiff"}
+    else:
+        inputs_dir, csv_path, outdir, suffixes = INPUTS, CSV, OUTPUTS, TIFF_SUFFIXES
+    # explicitní přepínače mají přednost
+    if opts["inputs"]:
+        inputs_dir = Path(opts["inputs"])
+    if opts["csv"]:
+        csv_path = Path(opts["csv"])
+    if opts["outdir"]:
+        outdir = Path(opts["outdir"])
+
+    info = author_info(csv_path)
+
     if not argv:
         print(__doc__)
         return 1
 
-    OUTPUTS.mkdir(exist_ok=True)
+    outdir.mkdir(parents=True, exist_ok=True)
     cmd = argv[0]
     if cmd == "debug":
         users = argv[1:] or list(info.keys())[:2]
-        out = OUTPUTS / "debug.pdf"
+        out = outdir / "debug.pdf"
     elif cmd == "all":
         users = list(info.keys())
-        out = OUTPUTS / "projekty.pdf"
+        out = outdir / "projekty.pdf"
     else:
         users = argv
-        out = OUTPUTS / "projekty.pdf"
+        out = outdir / "projekty.pdf"
 
+    kw = dict(csv_path=csv_path, inputs_dir=inputs_dir, suffixes=suffixes)
     if split:
-        out_dir = OUTPUTS / "projekty_pdf"
+        out_dir = outdir / "projekty_pdf"
         out_dir.mkdir(exist_ok=True)
         for idx, user in enumerate(users, start=1):
             poradi = info.get(user, {}).get("poradi")
             order = int(poradi) if poradi else idx
             path = out_dir / f"{order:02d}_{user}.pdf"
-            build_pdf([user], path, min_pts, page, dpi, quality)
+            build_pdf([user], path, min_pts, page, dpi, quality, **kw)
         print(f"Hotovo: {out_dir}/  ({len(users)} PDF, {page} @ {dpi} DPI, "
               f"JPEG q{quality}, min={min_pts})")
         return 0
 
-    build_pdf(users, out, min_pts, page, dpi, quality)
+    build_pdf(users, out, min_pts, page, dpi, quality, **kw)
     print(f"Hotovo: {out}  ({len(users)} stran, {page} @ {dpi} DPI, "
           f"JPEG q{quality}, min={min_pts})")
     return 0

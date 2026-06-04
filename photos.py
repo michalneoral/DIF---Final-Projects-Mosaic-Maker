@@ -41,8 +41,11 @@ def project_dir(username: str, root: Path = INPUTS) -> Path | None:
     return None
 
 
-def find_photos(username: str, root: Path = INPUTS) -> list[Path]:
-    """Vrátí seznam správných TIFF fotek (ideálně 10) seřazený dle indexu."""
+def find_photos(username: str, root: Path = INPUTS,
+                suffixes=TIFF_SUFFIXES) -> list[Path]:
+    """Vrátí seznam správných fotek (ideálně 10) seřazený dle indexu.
+
+    Hledá soubory s příponou z `suffixes` (default TIFF; pro ukázky i .png)."""
     d = project_dir(username, root)
     if d is None:
         return []
@@ -54,7 +57,7 @@ def find_photos(username: str, root: Path = INPUTS) -> list[Path]:
             continue
         if "__MACOSX" in p.parts or p.name.startswith("._"):
             continue
-        if p.suffix.lower() not in TIFF_SUFFIXES:
+        if p.suffix.lower() not in suffixes:
             continue
         m = pat.match(p.name)
         if not m:
