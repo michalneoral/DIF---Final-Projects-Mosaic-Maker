@@ -1,27 +1,32 @@
 # ======================================================================
 #  Data studentů a výstupy – NEnahrávat (velké soubory + osobní údaje)
 # ======================================================================
-# Odevzdané archivy a obrázky/texty projektů
+# Vstupní data (projektové složky + HTML s osobními údaji) – složku trackovat, obsah ne
+/inputs/*
+!/inputs/.gitkeep
+
+# Hotová PDF – složku trackovat, obsah ne
+/outputs/*
+!/outputs/.gitkeep
+
+# Odevzdané archivy
 *.tgz
+
+# Vygenerovaná tabulka výsledků (jména + body = osobní údaje)
+/vysledky.csv
+
+# Pro jistotu globálně (kdyby data byla i jinde)
 *.tif
 *.tiff
 *.pdf
 *.jpg
 *.jpeg
 *.png
-
-# Výsledková listina hlasování (jména + body = osobní údaje)
-/Semestralni projekt.html
-/Semestralni projekt_files/
-/vysledky.csv
-
-# Vygenerované PDF výstupy
-/debug.pdf
-/projekty.pdf
-/projekty_pdf/
-
-# macOS resource-forky z rozbalených archivů
 __MACOSX/
+
+# Výjimka: dokumentační ukázky a obrázky se commitují
+!/examples/**
+!/docs/**
 
 # ======================================================================
 #  Python

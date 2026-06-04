@@ -1,0 +1,11 @@
+Poradi,Login,Autor,Obsah,Forma,Originalita,Celkem,Hlasu,Popis
+1,dva3sir,Dvakutřem Naširoký,50,25,25,100,4,všech 10 stejných · 2:3 na šířku
+2,dva3vys,Dvakutřem Navysoký,50,25,24,99,4,všech 10 stejných · 2:3 na výšku
+3,ctyr3sir,Čtyřikutřem Naširoký,49,24,25,98,4,všech 10 stejných · 4:3 na šířku
+4,ctyr3vys,Čtyřikutřem Navysoký,48,24,25,97,4,všech 10 stejných · 4:3 na výšku
+5,jedna1,Jedenkujedný Čtvercový,48,24,24,96,4,všech 10 stejných · čtverec 1:1
+6,sest9sir,Šestnáctkudevíti Přeširoký,38,19,18,75,4,všech 10 stejných · 16:9 na šířku (přes limit)
+7,sest9vys,Šestnáctkudevíti Přesvysoký,37,18,19,74,4,všech 10 stejných · 16:9 na výšku (přes limit)
+8,dva3mix,Dvakutřem Semtamský,36,18,19,73,4,"stejný poměr 2:3, náhodný mix orientací"
+9,ctyr3mix,Čtyřikutřem Nerozhodný,36,18,18,72,4,"stejný poměr 4:3, náhodný mix orientací"
+10,vsehomix,Všehochuť Vyhazovský,14,7,7,28,4,mix všech rozměrů („na vyřezení“)
