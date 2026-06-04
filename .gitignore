@@ -1,0 +1,57 @@
+# ======================================================================
+#  Data studentů a výstupy – NEnahrávat (velké soubory + osobní údaje)
+# ======================================================================
+# Odevzdané archivy a obrázky/texty projektů
+*.tgz
+*.tif
+*.tiff
+*.pdf
+*.jpg
+*.jpeg
+*.png
+
+# Výsledková listina hlasování (jména + body = osobní údaje)
+/Semestralni projekt.html
+/Semestralni projekt_files/
+/vysledky.csv
+
+# Vygenerované PDF výstupy
+/debug.pdf
+/projekty.pdf
+/projekty_pdf/
+
+# macOS resource-forky z rozbalených archivů
+__MACOSX/
+
+# ======================================================================
+#  Python
+# ======================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ======================================================================
+#  Virtuální prostředí
+# ======================================================================
+venv/
+.venv/
+env/
+ENV/
+
+# ======================================================================
+#  Editory / OS
+# ======================================================================
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
