@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dif-mosaic-maker"
+version = "1.0.0"
+description = "Generátor přehledových PDF mozaik finálních projektů předmětu DIF (A7B33DIF, FEL ČVUT) – tisk náhledů na výstavu."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pillow>=12,<13",
+    "reportlab>=4.5,<5",
+]
+
+[project.urls]
+"Zadání projektu (DIF)" = "https://cw.fel.cvut.cz/wiki/courses/a7b33dif/04_projektaesej"
+
+# Skripty jsou samostatné moduly (spouští se přes run.sh / `python <skript>.py`),
+# proto nejsou definovány [project.scripts] – mají signaturu main(argv).
+[tool.setuptools]
+py-modules = ["extract", "photos", "makepdf", "make_examples", "make_example_projects"]
